@@ -4,8 +4,9 @@ export interface RuntimeConfig {
   upstreamRegistry: string;
 }
 
-// Vars are typed as string literals by `wrangler types` and secrets may not be
-// typed at all, so read them through an untyped view of the environment.
+// Only ADMIN_PASSWORD is declared in cloudflare.config.ts, which types it. The
+// optional settings are not, so read them all through an untyped view of the
+// environment.
 export function getRuntimeConfig(env: Env): RuntimeConfig {
   const raw = env as unknown as Record<string, unknown>;
   const adminPassword =

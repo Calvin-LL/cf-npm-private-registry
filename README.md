@@ -55,54 +55,72 @@ npm package names must be scoped (`@yourscope/yourpackage`). That is what makes 
 
 ## Deploy
 
-You need a Cloudflare account (the free plan is fine) and `node >= 22`. You do **not** need to fork this repo: deploying pushes code to your Cloudflare account, not to GitHub, and there is nothing to edit because `wrangler.jsonc` references the database and bucket by name and all per-deployment configuration lives in Cloudflare secrets.
+You need a Cloudflare account (the free plan is fine) and `node >= 22.23.4`. You do **not** need to fork this repo: deploying pushes code to your Cloudflare account, not to GitHub, and there is nothing to edit because `cloudflare.config.ts` references the database and bucket by name and all per-deployment configuration lives in Cloudflare secrets.
 
 ```sh
 git clone https://github.com/Calvin-LL/cf-npm-private-registry.git
 cd cf-npm-private-registry
 npm install
-npx wrangler login
+npx cf auth login
 ```
 
 1. Create the D1 database and the R2 bucket:
 
    ```sh
-   npx wrangler d1 create npm-registry
-   npx wrangler r2 bucket create npm-registry-tarballs
+   npx cf d1 create --name npm-registry
+   npx cf r2 buckets create --name npm-registry-tarballs
    ```
 
-2. Create the tables:
+2. Create the tables. This command takes the database's ID, not its name: use the `uuid` that `d1 create` printed (`npx cf d1 list --name npm-registry` shows it again).
 
    ```sh
-   npx wrangler d1 migrations apply npm-registry --remote
+   npx cf d1 migrations apply <DATABASE_ID>
    ```
 
-3. Set the admin password for the web UI:
+3. Choose the admin password for the web UI. The first deploy uploads it as a secret from a file, so create `.secrets.json` (git ignores it) containing:
 
-   ```sh
-   npx wrangler secret put ADMIN_PASSWORD
+   ```json
+   { "ADMIN_PASSWORD": "your-password" }
    ```
 
 4. Build and deploy:
 
    ```sh
    npm run build
-   npx wrangler deploy
+   npx cf deploy --prebuilt --secrets-file .secrets.json
    ```
 
-Open the printed `*.workers.dev` URL (or put a custom domain in front of it) and log in with your admin password. To update later, `git pull` and repeat step 4.
+   Then delete `.secrets.json`: later deploys keep the secret, so they do not need the file.
+
+Open the printed `*.workers.dev` URL (or put a custom domain in front of it) and log in with your admin password.
+
+To update later:
+
+```sh
+git pull
+npm install
+npx cf d1 migrations apply <DATABASE_ID>   # does nothing if there are no new migrations
+npm run build
+npx cf deploy --prebuilt
+```
+
+To change the admin password later (no redeploy needed):
+
+```sh
+npx cf workers secrets update ADMIN_PASSWORD --worker cf-npm-private-registry --type secret_text
+```
 
 ### If you want your own copy of the repo
 
-A GitHub fork of a public repo can never be made private, so do not fork this repo if you want a private copy. This repo is a GitHub **template**: click "Use this template" on the repo page and you get a fresh, detached copy under your account that can be private from day one. That is only needed if you want to customize the code or deploy from CI; for plain deployments the clone above is enough.
+A GitHub fork of a public repo can never be made private, so do not fork this repo if you want a private copy. This repo is a GitHub **template**: click "Use this template" on the repo page and you get a fresh, detached copy under your account that can be private from day one. That is only needed if you want to customize the code or deploy from CI; for plain deployments the clone above is enough. If you connect your copy to Workers Builds, do the first deploy by hand with the steps above, then set the build command to `npm run build` and the deploy command to `npx cf deploy --prebuilt`.
 
 ### Where configuration lives
 
 Nothing deployment-specific is stored in the repo, so pulling updates never conflicts and deploys never clobber your settings:
 
 - `ADMIN_PASSWORD` is a Cloudflare secret (step 3).
-- Optional settings like `PROXY_UPSTREAM` are also set as secrets (see below). Avoid setting them as plaintext variables in the Cloudflare dashboard: `wrangler deploy` replaces plaintext variables with whatever the config file declares, while secrets always survive deploys.
-- The D1 database and R2 bucket are bound by name, so `wrangler.jsonc` contains no account-specific ids.
+- Optional settings like `PROXY_UPSTREAM` are also set as secrets (see below). Avoid setting them as plaintext variables in the Cloudflare dashboard: `cf deploy` replaces plaintext variables with whatever the config file declares, while secrets always survive deploys.
+- The D1 database and R2 bucket are bound by name, so `cloudflare.config.ts` contains no account-specific ids.
 
 ## Usage
 
@@ -191,7 +209,7 @@ By default this registry only answers for the packages it hosts; anything else g
 If you want to point npm at this registry for **everything** (a single `registry=` line instead of a scoped one), enable upstream proxying by setting the `PROXY_UPSTREAM` secret to `true`:
 
 ```sh
-npx wrangler secret put PROXY_UPSTREAM   # enter: true
+echo true | npx cf workers secrets update PROXY_UPSTREAM --worker cf-npm-private-registry --type secret_text
 ```
 
 The upstream defaults to `https://registry.npmjs.org`; set an `UPSTREAM_REGISTRY` secret to override it. Both take effect immediately, need no redeploy, and survive future deploys (which is why they are secrets rather than plaintext variables).
@@ -221,9 +239,11 @@ The deployed registry serves [`/llms.txt`](public/llms.txt), a plain-text refere
 ```sh
 npm install
 cp .dev.vars.example .dev.vars   # set ADMIN_PASSWORD
-npx wrangler d1 migrations apply npm-registry --local
+npx cf d1 raw DB-cf-npm-private-registry --local --sql="$(cat migrations/*.sql)"
 npm run dev                      # UI + registry on http://localhost:4321
 ```
+
+`DB-cf-npm-private-registry` is the ID the local database gets (binding name, then Worker name), since the config gives it no real one. `cf d1 migrations apply --local` only accepts real IDs, so the command above runs the migration files directly. Run it once, on an empty database; after that, run only new migration files.
 
 `npm run build && npm run preview` runs the built worker in workerd, which is closest to production. Useful scripts: `npm run check` (typecheck), `npm run format` (prettier).
 

@@ -13,7 +13,7 @@ export async function POST(context: APIContext): Promise<Response> {
   const config = getRuntimeConfig(env);
   if (!config.adminPassword) {
     return new Response(
-      "ADMIN_PASSWORD is not configured. Set it with: npx wrangler secret put ADMIN_PASSWORD",
+      "ADMIN_PASSWORD is not configured. Set it with: npx cf workers secrets update ADMIN_PASSWORD --worker cf-npm-private-registry --type secret_text",
       { status: 500 },
     );
   }

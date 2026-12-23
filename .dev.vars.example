@@ -1,5 +1,5 @@
-# Copy to .dev.vars for local development (wrangler dev / astro dev).
-# In production set this with: npx wrangler secret put ADMIN_PASSWORD
+# Copy to .dev.vars for local development (astro dev / astro preview).
+# In production this is a Cloudflare secret; see Deploy in README.md.
 ADMIN_PASSWORD=change-me
 
 # Optional: proxy requests for packages this registry does not host to the

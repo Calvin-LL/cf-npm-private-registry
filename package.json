@@ -3,18 +3,18 @@
   "type": "module",
   "version": "0.0.1",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "generate-types": "wrangler types",
-    "postinstall": "wrangler types",
+    "generate-types": "cf workers types",
+    "postinstall": "cf workers types",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "astro check && vue-tsc --noEmit"
+    "check": "cf workers types && astro check && vue-tsc --noEmit"
   },
   "browserslist": [
     "chrome >= 111",
@@ -23,18 +23,19 @@
     "edge >= 111"
   ],
   "dependencies": {
-    "@astrojs/cloudflare": "^14.1.2",
+    "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/vue": "^7.1.7",
     "@fontsource-variable/inter": "^5.3.2",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.3",
     "tailwindcss": "^4.3.5",
-    "vue": "^3.5.48",
-    "wrangler": "^4.110.0"
+    "vue": "^3.5.48"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@cloudflare/vite-plugin": "^2.2.3",
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
+    "cf": "^1.4.0",
     "lefthook": "^2.3.3",
     "postcss-preset-env": "^11.6.3",
     "prettier": "^3.10.3",
