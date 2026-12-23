@@ -17,56 +17,52 @@ const packages = await listPackages(env.DB);
       <CreatePackageForm client:load />
     </section>
     <section class="border-line bg-surface rounded-lg border p-4 shadow-sm">
-      {
-        packages.length === 0 ? (
-          <p class="text-ink-faint py-4 text-center text-sm">
-            No packages yet. Create one above to get started.
-          </p>
-        ) : (
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-              <thead>
-                <tr class="border-line text-ink-faint border-b text-xs uppercase">
-                  <th class="py-2 pr-4 font-medium">Name</th>
-                  <th class="py-2 pr-4 font-medium">Latest</th>
-                  <th class="py-2 pr-4 font-medium">Versions</th>
-                  <th class="py-2 pr-4 font-medium">Tokens</th>
-                  <th class="py-2 font-medium">Created</th>
+      {packages.length === 0 ? (
+        <p class="text-ink-faint py-4 text-center text-sm">
+          No packages yet. Create one above to get started.
+        </p>
+      ) : (
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-line text-ink-faint border-b text-xs uppercase">
+                <th class="py-2 pr-4 font-medium">Name</th>
+                <th class="py-2 pr-4 font-medium">Latest</th>
+                <th class="py-2 pr-4 font-medium">Versions</th>
+                <th class="py-2 pr-4 font-medium">Tokens</th>
+                <th class="py-2 font-medium">Created</th>
+              </tr>
+            </thead>
+            <tbody>
+              {packages.map((pkg) => (
+                <tr class="border-line-soft border-b last:border-b-0">
+                  <td class="py-2.5 pr-4">
+                    <span class="flex items-center gap-2">
+                      <PackageLogo ecosystem={pkg.ecosystem} />
+                      <a
+                        href={`/packages/${pkg.name}`}
+                        class="text-ink font-mono text-sm font-medium hover:underline"
+                      >
+                        {pkg.name}
+                      </a>
+                    </span>
+                  </td>
+                  <td class="text-ink-muted py-2.5 pr-4 font-mono">
+                    {pkg.latest_version ?? "unpublished"}
+                  </td>
+                  <td class="text-ink-muted py-2.5 pr-4">
+                    {pkg.version_count}
+                  </td>
+                  <td class="text-ink-muted py-2.5 pr-4">{pkg.token_count}</td>
+                  <td class="text-ink-muted py-2.5">
+                    {formatDate(pkg.created_at)}
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {packages.map((pkg) => (
-                  <tr class="border-line-soft border-b last:border-b-0">
-                    <td class="py-2.5 pr-4">
-                      <span class="flex items-center gap-2">
-                        <PackageLogo ecosystem={pkg.ecosystem} />
-                        <a
-                          href={`/packages/${pkg.name}`}
-                          class="text-ink font-mono text-sm font-medium hover:underline"
-                        >
-                          {pkg.name}
-                        </a>
-                      </span>
-                    </td>
-                    <td class="text-ink-muted py-2.5 pr-4 font-mono">
-                      {pkg.latest_version ?? "unpublished"}
-                    </td>
-                    <td class="text-ink-muted py-2.5 pr-4">
-                      {pkg.version_count}
-                    </td>
-                    <td class="text-ink-muted py-2.5 pr-4">
-                      {pkg.token_count}
-                    </td>
-                    <td class="text-ink-muted py-2.5">
-                      {formatDate(pkg.created_at)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )
-      }
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
   </div>
 </Layout>

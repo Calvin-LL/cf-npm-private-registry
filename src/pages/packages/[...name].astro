@@ -63,54 +63,50 @@ const publishCommand =
 <Layout title={pkg.name}>
   <div class="flex flex-col gap-6">
     <div class="flex flex-col gap-1">
-      <a href="/" class="text-ink-faint hover:text-ink text-sm"
-        >&larr; All packages</a
-      >
+      <a href="/" class="text-ink-faint hover:text-ink text-sm">
+        &larr; All packages
+      </a>
       <div class="flex items-center gap-3">
         <PackageLogo ecosystem={pkg.ecosystem} class="h-7 w-7 shrink-0" />
         <h1 class="font-mono text-2xl font-bold">{pkg.name}</h1>
       </div>
     </div>
 
-    <section
-      class="border-line bg-surface flex flex-col gap-3 rounded-lg border p-4 shadow-sm"
-    >
+    <section class="border-line bg-surface flex flex-col gap-3 rounded-lg border p-4 shadow-sm">
       <h2 class="text-ink-muted text-sm font-semibold">Use this package</h2>
       <p class="text-ink-muted text-sm">
-        Add this to the <code class="bg-chip rounded px-1 font-mono text-xs"
-          >{pkg.ecosystem === "cargo" ? ".cargo/config.toml" : ".npmrc"}</code
-        > of any project that installs or publishes it, with a token generated below:
+        Add this to the{" "}
+        <code class="bg-chip rounded px-1 font-mono text-xs">
+          {pkg.ecosystem === "cargo" ? ".cargo/config.toml" : ".npmrc"}
+        </code>{" "}
+        of any project that installs or publishes it, with a token generated
+        below:
       </p>
       <div class="flex items-start gap-2">
-        <pre
-          class="bg-code-bg text-code-ink grow overflow-x-auto rounded-md p-3 font-mono text-xs leading-relaxed">{setupSnippet}</pre>
+        <pre class="bg-code-bg text-code-ink grow overflow-x-auto rounded-md p-3 font-mono text-xs leading-relaxed">{setupSnippet}</pre>
         <CopyButton client:load text={setupSnippet} />
       </div>
       <div class="flex items-start gap-2">
-        <pre
-          class="bg-code-bg text-code-ink grow overflow-x-auto rounded-md p-3 font-mono text-xs leading-relaxed">{installCommand}</pre>
+        <pre class="bg-code-bg text-code-ink grow overflow-x-auto rounded-md p-3 font-mono text-xs leading-relaxed">{installCommand}</pre>
         <CopyButton client:load text={installCommand} />
       </div>
       <p class="text-ink-muted text-sm">
         Publishing works the same way: run{" "}
-        <code class="bg-chip rounded px-1 font-mono text-xs"
-          >{publishCommand}</code
-        > in the package repo with a {
-          pkg.ecosystem === "cargo" ? "read and write" : "write"
-        } token configured through {
-          pkg.ecosystem === "cargo" ? "Cargo" : ".npmrc"
-        }.
+        <code class="bg-chip rounded px-1 font-mono text-xs">
+          {publishCommand}
+        </code>{" "}
+        in the package repo with a{" "}
+        {pkg.ecosystem === "cargo" ? "read and write" : "write"} token
+        configured through {pkg.ecosystem === "cargo" ? "Cargo" : ".npmrc"}.
       </p>
     </section>
 
-    <section
-      class="border-line bg-surface flex flex-col gap-3 rounded-lg border p-4 shadow-sm"
-    >
+    <section class="border-line bg-surface flex flex-col gap-3 rounded-lg border p-4 shadow-sm">
       <div class="flex items-baseline justify-between">
         <h2 class="text-ink-muted text-sm font-semibold">Tokens</h2>
-        <a href="/tokens" class="text-ink-faint hover:text-ink text-xs"
-          >Manage all tokens &rarr;</a
-        >
+        <a href="/tokens" class="text-ink-faint hover:text-ink text-xs">
+          Manage all tokens &rarr;
+        </a>
       </div>
       <TokenManager
         client:load
@@ -121,60 +117,52 @@ const publishCommand =
       />
     </section>
 
-    <section
-      class="border-line bg-surface flex flex-col gap-3 rounded-lg border p-4 shadow-sm"
-    >
+    <section class="border-line bg-surface flex flex-col gap-3 rounded-lg border p-4 shadow-sm">
       <h2 class="text-ink-muted text-sm font-semibold">Versions</h2>
-      {
-        versions.length === 0 ? (
-          <p class="text-ink-faint text-sm">
-            Nothing published yet. Generate a write token and run{" "}
-            <code class="bg-chip rounded px-1 font-mono text-xs">
-              {publishCommand}
-            </code>
-            .
-          </p>
-        ) : (
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-              <thead>
-                <tr class="border-line text-ink-faint border-b text-xs uppercase">
-                  <th class="py-2 pr-4 font-medium">Version</th>
-                  <th class="py-2 pr-4 font-medium">Tags</th>
-                  <th class="py-2 font-medium">Published</th>
-                </tr>
-              </thead>
-              <tbody>
-                {versions
-                  .slice()
-                  .reverse()
-                  .map((version) => (
-                    <tr class="border-line-soft border-b last:border-b-0">
-                      <td class="py-2 pr-4 font-mono">{version.version}</td>
-                      <td class="py-2 pr-4">
-                        {(tagsByVersion.get(version.version) ?? []).map(
-                          (tag) => (
-                            <span class="bg-chip text-chip-ink mr-1 rounded-full px-2 py-0.5 text-xs font-medium">
-                              {tag}
-                            </span>
-                          ),
-                        )}
-                      </td>
-                      <td class="text-ink-muted py-2">
-                        {formatDate(version.published_at)}
-                      </td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-          </div>
-        )
-      }
+      {versions.length === 0 ? (
+        <p class="text-ink-faint text-sm">
+          Nothing published yet. Generate a write token and run{" "}
+          <code class="bg-chip rounded px-1 font-mono text-xs">
+            {publishCommand}
+          </code>
+          .
+        </p>
+      ) : (
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-line text-ink-faint border-b text-xs uppercase">
+                <th class="py-2 pr-4 font-medium">Version</th>
+                <th class="py-2 pr-4 font-medium">Tags</th>
+                <th class="py-2 font-medium">Published</th>
+              </tr>
+            </thead>
+            <tbody>
+              {versions
+                .slice()
+                .reverse()
+                .map((version) => (
+                  <tr class="border-line-soft border-b last:border-b-0">
+                    <td class="py-2 pr-4 font-mono">{version.version}</td>
+                    <td class="py-2 pr-4">
+                      {(tagsByVersion.get(version.version) ?? []).map((tag) => (
+                        <span class="bg-chip text-chip-ink mr-1 rounded-full px-2 py-0.5 text-xs font-medium">
+                          {tag}
+                        </span>
+                      ))}
+                    </td>
+                    <td class="text-ink-muted py-2">
+                      {formatDate(version.published_at)}
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </section>
 
-    <section
-      class="border-danger-line bg-surface flex flex-col gap-3 rounded-lg border p-4 shadow-sm"
-    >
+    <section class="border-danger-line bg-surface flex flex-col gap-3 rounded-lg border p-4 shadow-sm">
       <h2 class="text-danger text-sm font-semibold">Danger zone</h2>
       <DeletePackageButton
         client:load

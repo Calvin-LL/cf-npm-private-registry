@@ -25,11 +25,9 @@ const hasError = Astro.url.searchParams.has("error");
           class="border-line-strong bg-surface focus:border-line-focus rounded-md border px-3 py-1.5 text-sm focus:outline-none"
         />
       </label>
-      {
-        hasError && (
-          <p class="text-danger text-sm">Wrong password, try again.</p>
-        )
-      }
+      {hasError && (
+        <p class="text-danger text-sm">Wrong password, try again.</p>
+      )}
       <button
         type="submit"
         class="bg-primary text-primary-ink hover:bg-primary-hover cursor-pointer rounded-md px-4 py-2 text-sm font-medium transition-colors"
